@@ -233,3 +233,7 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Outils IA locaux (ne pas versionner)
+.freebuff/
+.cloud-attachments/

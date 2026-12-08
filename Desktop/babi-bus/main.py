@@ -16,7 +16,6 @@ PHONE_NUMBER_ID = os.getenv("META_PHONE_NUMBER_ID")
 def read_root():
     return {"message": "Le serveur BaBiBus est en ligne !"}
 
-# Vérification du Webhook par Meta
 @app.get("/webhook")
 def verify_webhook(request: Request):
     mode = request.query_params.get("hub.mode")
@@ -27,7 +26,6 @@ def verify_webhook(request: Request):
         return PlainTextResponse(content=challenge, status_code=200)
     return Response(status_code=403)
 
-# Réception des messages
 @app.post("/webhook")
 async def receive_message(request: Request, background_tasks: BackgroundTasks):
     body = await request.json()
@@ -47,7 +45,6 @@ def process_whatsapp_message(body: dict):
             if message["type"] == "text":
                 text_body = message["text"]["body"]
                 print(f"Message reçu de {from_number}: {text_body}")
-                # Le robot répond
                 send_whatsapp_message(from_number, f"Pong ! J'ai bien reçu : {text_body}")
     except Exception as e:
         print(f"Erreur de traitement: {e}")
@@ -66,3 +63,46 @@ def send_whatsapp_message(to: str, text: str):
     }
     response = requests.post(url, headers=headers, json=payload)
     print(f"Réponse Meta: {response.status_code} - {response.text}")
+
+def send_buttons(to: str, body: str, buttons: list[dict]):
+    url = f"https://graph.facebook.com/v21.0/{PHONE_NUMBER_ID}/messages"
+    headers = {
+        "Authorization": f"Bearer {ACCESS_TOKEN}",
+        "Content-Type": "application/json"
+    }
+    payload = {
+        "messaging_product": "whatsapp",
+        "to": to,
+        "type": "interactive",
+        "interactive": {
+            "type": "button",
+            "body": {"text": body},
+            "action": {
+                "buttons": [
+                    {"type": "reply", "reply": {"id": b["id"], "title": b["title"]}} 
+                    for b in buttons
+                ]
+            }
+        }
+    }
+    response = requests.post(url, headers=headers, json=payload)
+    print(f"Réponse Meta (Boutons): {response.status_code} - {response.text}")
+
+def send_location_request(to: str, body: str):
+    url = f"https://graph.facebook.com/v21.0/{PHONE_NUMBER_ID}/messages"
+    headers = {
+        "Authorization": f"Bearer {ACCESS_TOKEN}",
+        "Content-Type": "application/json"
+    }
+    payload = {
+        "messaging_product": "whatsapp",
+        "to": to,
+        "type": "interactive",
+        "interactive": {
+            "type": "location_request_message",
+            "body": {"text": body},
+            "action": {"name": "send_location"}
+        }
+    }
+    response = requests.post(url, headers=headers, json=payload)
+    print(f"Réponse Meta (Location): {response.status_code} - {response.text}")

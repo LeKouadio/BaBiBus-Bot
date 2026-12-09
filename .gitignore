@@ -3,6 +3,18 @@ __pycache__/
 *.py[codz]
 *$py.class
 
+# Bases de données locales
+babibus.db
+babibus.db-wal
+babibus.db-shm
+babibus.db.bak
+babibus.db.*.bak
+*.sqlite
+*.sqlite3
+
+# Variables d'environnement
+.env
+
 # C extensions
 *.so
 
@@ -221,3 +233,7 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Outils IA locaux (ne pas versionner)
+.freebuff/
+.cloud-attachments/
